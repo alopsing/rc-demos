@@ -79,7 +79,10 @@ until curl -fsS "http://127.0.0.1:$app_port/ready" >/dev/null 2>&1; do
   sleep 1
 done
 
-response=$(curl -sS "http://127.0.0.1:$app_port/demo")
+response=$(curl -sS --fail-with-body "http://127.0.0.1:$app_port/demo") || {
+  log "request-logger /demo request failed: $response" >&2
+  exit 1
+}
 log "/demo -> $response"
 printf '%s' "$response" | grep -q '"todosApi":"ok"' || { log "todos API check failed" >&2; exit 1; }
 printf '%s' "$response" | grep -q '"cache":"ok"' || { log "cache check failed" >&2; exit 1; }
